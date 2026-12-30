@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="hi"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Cricket</title>
+<link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;color:#fff;text-align:center;min-height:100dvh;
+background:linear-gradient(#0006,#14532dcc),url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1000') center/cover}
+.top{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px}
+.box{background:#0f172acc;border:2px solid #facc15;border-radius:14px;padding:7px}
+.box small{color:#7dd3fc;font-weight:bold;font-size:10px}.box b{display:block;font-size:24px;color:#fde047}
+h1{margin:2px;color:#fde047;text-shadow:2px 2px 0 #b45309}
+#msg{font-size:44px;font-weight:900;color:#fde047;text-shadow:3px 3px 0 #b45309;min-height:56px;margin:2px}
+#comm{background:#0009;border-radius:12px;padding:8px;margin:5px 14px;font-weight:bold}
+#field{position:relative;height:195px}
+#bowler{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:48px}
+#ball{position:absolute;left:50%;font-size:38px;transform:translateX(-50%)}
+#bat{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:76px}
+#zone{position:absolute;bottom:48px;left:15%;right:15%;border-top:4px dashed #fde047;color:#fde047;font-weight:bold}
+#hit{background:linear-gradient(#fde047,#f59e0b);color:#451a03;border:4px solid #fff7cc;width:62%;
+padding:17px;border-radius:28px;font-size:35px;font-weight:900}
+#power{background:linear-gradient(#ef4444,#991b1b);color:#fff;border:4px solid #fecaca;width:30%;
+padding:17px 4px;border-radius:28px;font-size:19px;font-weight:900}
+.btn{background:#0f2a5c;color:#fff;border:0;padding:10px 11px;border-radius:13px;font-weight:bold;margin:6px 2px}
+.card{background:#000a;border-radius:16px;padding:14px;margin:12px;text-align:left}
+.confetti{position:fixed;top:-10px;font-size:24px;animation:fall 2.2s forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+select{padding:9px;border-radius:11px;font-weight:bold;margin:3px}
+</style></head><body>
+<h1>🏏 SUPER CRICKET <span id="streak"></span></h1>
+<div class="top">
+<div class="box"><small id="pname">🔵 BLUE TEAM</small><b id="s">0</b></div>
+<div class="box"><small>BALL</small><b id="b">0/10</b></div>
+<div class="box"><small>TARGET</small><b id="target">30</b></div>
+<div class="box"><small>COIN 🪙</small><b id="coin">0</b></div></div>
+<p>Wicket: <span id="w">0</span>/3 | Best: <span id="best">0</span></p>
+<p><select id="batsman"><option value="1">🏏 Aam Batsman</option>
+<option value="1.4">💪 Taakatwar</option><option value="0.8">⚡ Tez</option>
+<option value="1.8">👑 Raja</option></select>
+<select id="overs"><option value="10">10 Ball</option>
+<option value="20">20 Ball</option><option value="30">5 Over</option></select>
+<select id="diff"><option value="0.7">😊 Aasan</option>
+<option value="1" selected>😐 Beech</option><option value="1.5">😤 Kathin</option></select></p>
+<p id="msg">READY?</p><p id="comm">📢 Blue Team batting par hai!</p>
+<div id="field"><div id="bowler">🧢</div><div id="zone">HIT ZONE</div>
+<div id="ball">⚾</div><div id="bat">🏏</div></div>
+<button id="hit" onclick="hit(false)">HIT</button>
+<button id="power" onclick="hit(true)">💥 POWER</button><br>
+<button class="btn" id="voiceBtn" onclick="voice()">🔊 Awaaz Band</button>
+<button class="btn" onclick="lang()">🌐 English</button>
+<button class="btn" onclick="shop()">🛒 Coin Dukaan</button>
+<button class="btn" onclick="challenge()">⚔️ Challenge</button>
+<button class="btn" onclick="document.documentElement.requestFullscreen()">⛶ Full Screen</button>
+<button class="btn" onclick="share()">📲 Share</button>
+<div class="card"><b>📜 Pichle Match</b><div id="history"></div></div>
+<div style="background:#facc15;color:#000;font-weight:bold;padding:14px;margin:12px;border-radius:14px">
+📢 Vigyapan ki jagah</div>
+<script>
+let score=0,ball=0,wicket=0,y=0,speed=3,playing=true,player=1,score1=0;
+let team="Blue Team",voiceOn=true,english=false;
+let coins=+(localStorage.coins||0),streakN=+(localStorage.streak||0);
+target.textContent=new URLSearchParams(location.search).get("target")||20+(new Date().getDate()%5)*5;
+let today=new Date().toDateString();
+if(localStorage.day!==today){localStorage.day=today;coins+=20}
+coin.textContent=coins;best.textContent=localStorage.best||0;
+streak.textContent=streakN>=2?"🔥 x"+streakN:"";
+const ballEl=document.getElementById("ball");showHistory();
+function voice(){voiceOn=!voiceOn;voiceBtn.textContent=voiceOn?"🔊 Awaaz Band":"🔇 Awaaz Chalu"}
+function lang(){english=!english;
+ comm.textContent=english?"📢 Blue Team is batting!":"📢 Blue Team batting par hai!"}
+function shop(){let c=prompt("Coin Dukaan 🛒\n1=Naya Bat (50)\n2=Lal Ball (30)\n3=Night Stadium (80)");
+ if(c==="1"&&coins>=50){coins-=50;bat.textContent="🔥🏏"}
+ else if(c==="2"&&coins>=30){coins-=30;ballEl.textContent="🔴"}
+ else if(c==="3"&&coins>=80){coins-=80;document.body.style.background="linear-gradient(#020617dd,#1e1b4bdd)"}
+ else{alert("Coin kam hain");return}saveCoin();alert("Kharid liya! 🎉")}
+function challenge(){let link=location.origin+location.pathname+"?target="+(score||target.textContent);
+ location.href="https://wa.me/?text="+encodeURIComponent("⚔️ Super Cricket challenge! "+link)}
+function showHistory(){let a=JSON.parse(localStorage.history||"[]");
+ history.innerHTML=a.length?a.join("<br>"):"Abhi koi match nahi"}
+function saveHistory(t){let a=JSON.parse(localStorage.history||"[]");
+ a.unshift(t);a=a.slice(0,10);localStorage.history=JSON.stringify(a);showHistory()}
+function bowl(){y=35;speed=(2.6+Math.random()*2.4)*+diff.value}
+setInterval(()=>{if(!playing)return;y+=speed;ballEl.style.top=y+"px";
+ if(y>180)result("W")},16);
+function hit(power){if(!playing)return;
+ if(y<70){comm.textContent="📢 Bahut jaldi! Ball ko HIT ZONE tak aane do";return}
+ let d=Math.abs(y-145)/+batsman.value;
+ if(power){d<22?result(6):result("W");return}
+ if(d<16)result(6);else if(d<34)result(4);
+ else if(d<55)result([1,2,3][Math.floor(Math.random()*3)]);
+ else if(d<75)result(0);else result("W")}
+function speak(t){if(!voiceOn)return;
+ let u=new SpeechSynthesisUtterance(t);u.lang=english?"en-IN":"hi-IN";speechSynthesis.speak(u)}
+function result(r){ball++;b.textContent=ball+"/"+overs.value;
+ if(r==="W"){wicket++;
+  if(coins>=40&&confirm("OUT! 40 coin dekar wicket bachao ge?")){coins-=40;saveCoin();wicket--}
+  w.textContent=wicket;msg.textContent="OUT! ❌";speak("Out")}
+ else{score+=r;s.textContent=score;coins+=r*2;saveCoin();
+  msg.textContent=r===6?"SIX! 🔥":r===4?"FOUR! 🎉":r===0?"DOT 😅":r+" RUN";
+  comm.textContent="📢 "+team+" - "+(r===6?"SIX!":r===4?"FOUR!":r+" run");
+  if(r>=4){speak(r===6?"Six":"Four");confetti()}}
+ if(score>+(localStorage.best||0)){localStorage.best=score;best.textContent=score}
+ if(ball>=+overs.value||wicket>=3)endTurn();else bowl()}
+function endTurn(){playing=false;saveHistory(team+" - "+score+" run");
+ if(player===1){score1=score;player=2;team="Red Team";
+  setTimeout(()=>{alert("Blue Team: "+score1+"\nAb Red Team, target "+(score1+1));
+   score=0;ball=0;wicket=0;s.textContent=0;b.textContent="0/"+overs.value;w.textContent=0;
+   pname.textContent="🔴 RED TEAM";target.textContent=score1+1;playing=true;bowl()},800)}
+ else setTimeout(()=>{msg.textContent=score>score1?"🏆 RED TEAM JEETI!":
+  score<score1?"🏆 BLUE TEAM JEETI!":"🤝 TIE!";
+  streakN=score!==score1?streakN+1:0;localStorage.streak=streakN;confetti()},800)}
+function saveCoin(){localStorage.coins=coins;coin.textContent=coins}
+function confetti(){for(let i=0;i<45;i++){let c=document.createElement("div");
+ c.className="confetti";c.textContent=["🎉","🎊","⭐","🏏"][i%4];
+ c.style.left=Math.random()*100+"vw";document.body.appendChild(c);
+ setTimeout(()=>c.remove(),3000)}}
+function share(){location.href="https://wa.me/?text="+
+ encodeURIComponent("🏏 Super Cricket mein mera score "+score+" hai! Tum khel kar dikhao")}
+bowl();
+</script></body></html>ph
